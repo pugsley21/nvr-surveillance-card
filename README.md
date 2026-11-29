@@ -1,0 +1,77 @@
+# NVR Surveillance Card
+
+A Home Assistant Lovelace card with a classic NVR layout: a column of live-refreshing thumbnails on the left and one large live view on the right. Click a thumbnail to switch the main view.
+
+## Features
+
+- Large panel uses Home Assistant's native camera stream, so it's real live video, not refreshing snapshots
+- Thumbnail column uses lightweight polled snapshots, so it adds no extra stream load
+- Works with any `camera.*` entity: Frigate, ONVIF, Generic Camera, and others
+- Full visual editor: pick cameras from a dropdown, reorder, rename, and adjust display options without touching YAML
+- Optional overlays for camera name, clock and thumbnail labels (handy to turn off if your cameras already burn these in)
+- Dark NVR-style theme
+
+## Installation
+
+### HACS (recommended)
+
+1. In HACS, open the menu (top right) and choose **Custom repositories**
+2. Add `https://github.com/pugsley21/nvr-surveillance-card` with type **Dashboard**
+3. Search for **NVR Surveillance Card** in HACS and download it
+4. Hard refresh your browser (Ctrl+Shift+R)
+
+HACS adds the dashboard resource for you, so there's no need to add it manually.
+
+### Manual
+
+1. Download `nvr-surveillance-card.js` from the latest release
+2. Copy it to `/config/www/` on your Home Assistant instance
+3. Go to **Settings > Dashboards > (menu) > Resources > Add Resource**
+   - URL: `/local/nvr-surveillance-card.js`
+   - Resource type: **JavaScript Module**
+4. Hard refresh your browser (Ctrl+Shift+R)
+
+When updating manually, add a version to the resource URL (e.g. `/local/nvr-surveillance-card.js?v=2`) so browsers and the mobile app pick up the new file.
+
+## Usage
+
+Edit your dashboard, add a card, and search for **NVR Surveillance Card**. It will pre-fill with your camera entities, and everything can be configured from the visual editor.
+
+### YAML example
+
+```yaml
+type: custom:nvr-surveillance-card
+thumb_width: 220
+thumbnail_interval_ms: 1000
+show_name: true
+show_time: true
+show_thumb_labels: true
+cameras:
+  - entity: camera.driveway
+    name: Driveway
+  - entity: camera.front_door
+    name: Front Door
+  - entity: camera.backyard
+```
+
+### Options
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `cameras` | list | required | Cameras to show, in order. The first one is selected by default |
+| `cameras[].entity` | string | required | A `camera.*` entity |
+| `cameras[].name` | string | entity name | Display name for overlays and thumbnail labels |
+| `thumb_width` | number | `220` | Width of the thumbnail column in pixels |
+| `thumbnail_interval_ms` | number | `1000` | How often thumbnails refresh, in milliseconds |
+| `show_name` | boolean | `true` | Show the camera name over the main view |
+| `show_time` | boolean | `true` | Show a clock over the main view |
+| `show_thumb_labels` | boolean | `true` | Show a name label on each thumbnail |
+
+## Notes
+
+- Thumbnails come from each camera's `entity_picture`. Lowering the refresh interval looks smoother but uses more bandwidth. The main live view isn't affected by this setting.
+- Live view quality depends on what your camera integration provides to Home Assistant. With Frigate, that's whatever stream go2rtc serves for the camera.
+
+## License
+
+MIT
