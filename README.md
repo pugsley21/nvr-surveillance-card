@@ -2,6 +2,10 @@
 
 A Home Assistant Lovelace card with a classic NVR layout: a column of live-refreshing thumbnails on the left and one large live view on the right. Click a thumbnail to switch the main view.
 
+![NVR Surveillance Card](screenshot.png)
+
+*Screenshot uses illustrated sample scenes, not real camera footage.*
+
 ## Features
 
 - Large panel uses Home Assistant's native camera stream, so it's real live video, not refreshing snapshots
