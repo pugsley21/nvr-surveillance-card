@@ -1,14 +1,16 @@
-// NVR Surveillance Card for Home Assistant - v2.0.0
+// NVR Surveillance Card for Home Assistant - v2.1.0
 // Classic NVR layout: thumbnail column + one large focused live view.
 // Focused panel uses HA's native <ha-camera-stream> for real live video.
 // Thumbnails use polled entity_picture snapshots (cheap, no extra stream load).
-// v2: visual (UI) editor - camera dropdowns, reorder/remove/add, slider, toggles.
+// v2.0: visual (UI) editor - camera dropdowns, reorder/remove/add, slider, toggles.
+// v2.1: height option - "auto", "fill" (fill the screen below the header) or any CSS height.
 
-const NVR_VERSION = "2.0.0";
+const NVR_VERSION = "2.1.0";
 
 const NVR_DEFAULTS = {
   thumb_width: 220,
   thumbnail_interval_ms: 1000,
+  height: "auto",
   show_name: true,
   show_time: true,
   show_thumb_labels: true,
@@ -20,6 +22,16 @@ const nvrEscape = (s) =>
   );
 
 const nvrCamName = (cam) => cam.name || cam.entity.replace("camera.", "");
+
+// Turns the height option into a CSS height, or null for "auto".
+const nvrHeightCss = (value) => {
+  const v = String(value ?? "auto").trim().toLowerCase();
+  if (!v || v === "auto") return null;
+  if (v === "fill") return "calc(100dvh - var(--header-height, 56px))";
+  if (/^\d+(\.\d+)?$/.test(v)) return `${v}px`;
+  // Allow normal CSS lengths/calc(), but strip anything that could break out of the rule
+  return String(value).replace(/[;{}<>"']/g, "").trim() || null;
+};
 
 /* ------------------------------------------------------------------ */
 /* Card                                                                */
@@ -91,6 +103,10 @@ class NvrSurveillanceCard extends HTMLElement {
     const root = this.shadowRoot;
     const cfg = this._config;
     const thumbWidth = Number(cfg.thumb_width) || NVR_DEFAULTS.thumb_width;
+    const fixedHeight = nvrHeightCss(cfg.height);
+    const containerSize = fixedHeight
+      ? `height: ${fixedHeight}; min-height: 240px;`
+      : `height: 100%; min-height: 480px;`;
 
     const style = `
       <style>
@@ -103,8 +119,7 @@ class NvrSurveillanceCard extends HTMLElement {
         }
         .nvr-container {
           display: flex;
-          height: 100%;
-          min-height: 480px;
+          ${containerSize}
           background: #000;
         }
         .thumb-column {
@@ -154,6 +169,7 @@ class NvrSurveillanceCard extends HTMLElement {
         .main-panel {
           position: relative;
           flex: 1;
+          min-width: 0;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -293,11 +309,17 @@ class NvrSurveillanceCard extends HTMLElement {
 const NVR_LABELS = {
   thumb_width: "Thumbnail column width",
   thumbnail_interval_ms: "Thumbnail refresh",
+  height: "Card height",
   show_name: "Camera name overlay",
   show_time: "Clock overlay",
   show_thumb_labels: "Thumbnail labels",
   entity: "Camera",
   name: "Display name (optional)",
+};
+
+const NVR_HELPERS = {
+  height:
+    "Fill screen suits a Panel view. You can also type a size such as 720px or 80vh.",
 };
 
 const NVR_GENERAL_SCHEMA = [
@@ -318,6 +340,19 @@ const NVR_GENERAL_SCHEMA = [
           { value: "2000", label: "Every 2 seconds" },
           { value: "5000", label: "Every 5 seconds" },
           { value: "10000", label: "Every 10 seconds" },
+        ],
+      },
+    },
+  },
+  {
+    name: "height",
+    selector: {
+      select: {
+        mode: "dropdown",
+        custom_value: true,
+        options: [
+          { value: "auto", label: "Auto (fit the thumbnails)" },
+          { value: "fill", label: "Fill screen" },
         ],
       },
     },
@@ -366,11 +401,14 @@ class NvrSurveillanceCardEditor extends HTMLElement {
 
   _label = (schema) => NVR_LABELS[schema.name] ?? schema.name;
 
+  _helper = (schema) => NVR_HELPERS[schema.name];
+
   _generalData() {
     const d = { ...NVR_DEFAULTS, ...this._config };
     return {
       thumb_width: d.thumb_width,
       thumbnail_interval_ms: String(d.thumbnail_interval_ms),
+      height: String(d.height || "auto"),
       show_name: d.show_name,
       show_time: d.show_time,
       show_thumb_labels: d.show_thumb_labels,
@@ -444,13 +482,19 @@ class NvrSurveillanceCardEditor extends HTMLElement {
     const general = root.getElementById("general");
     general.schema = NVR_GENERAL_SCHEMA;
     general.computeLabel = this._label;
+    general.computeHelper = this._helper;
     general.hass = this._hass;
     general.addEventListener("value-changed", (ev) => {
       ev.stopPropagation();
       const v = { ...ev.detail.value };
       v.thumbnail_interval_ms =
         Number(v.thumbnail_interval_ms) || NVR_DEFAULTS.thumbnail_interval_ms;
-      this._update({ ...this._config, ...v });
+      const next = { ...this._config, ...v };
+      // Keep YAML tidy: "auto" is the default, so don't write it out
+      const h = String(next.height ?? "").trim();
+      if (!h || h.toLowerCase() === "auto") delete next.height;
+      else next.height = h;
+      this._update(next);
     });
 
     root.querySelectorAll(".cam-row").forEach((row) => {

@@ -59,6 +59,7 @@ thumbnail_interval_ms: 1000
 show_name: true
 show_time: true
 show_thumb_labels: true
+height: auto
 cameras:
   - entity: camera.driveway
     name: Driveway
@@ -66,6 +67,32 @@ cameras:
     name: Front Door
   - entity: camera.backyard
 ```
+
+### Full screen camera wall
+
+For an NVR-style screen, put the card on its own dashboard view using the **Panel** layout, which shows a single card at full width, and set the card height to **Fill screen**.
+
+1. Edit your dashboard, then add a new view (the **+** next to your existing tabs)
+2. Set **View type** to **Panel (single card)**
+3. Add the NVR Surveillance Card to that view and set **Card height** to **Fill screen**
+
+Or in YAML:
+
+```yaml
+views:
+  - title: Cameras
+    path: cameras
+    icon: mdi:cctv
+    type: panel
+    cards:
+      - type: custom:nvr-surveillance-card
+        height: fill
+        cameras:
+          - entity: camera.driveway
+          - entity: camera.front_door
+```
+
+Tip: on a wall-mounted tablet, open the view directly (e.g. `/lovelace/cameras`) and use the browser or Home Assistant app in full screen mode.
 
 ### Options
 
@@ -76,6 +103,7 @@ cameras:
 | `cameras[].name` | string | entity name | Display name for overlays and thumbnail labels |
 | `thumb_width` | number | `220` | Width of the thumbnail column in pixels |
 | `thumbnail_interval_ms` | number | `1000` | How often thumbnails refresh, in milliseconds |
+| `height` | string | `auto` | `auto` sizes the card to fit the thumbnails, `fill` fills the screen below the header, or use any CSS height such as `720px` or `80vh`. Thumbnails scroll if they don't fit |
 | `show_name` | boolean | `true` | Show the camera name over the main view |
 | `show_time` | boolean | `true` | Show a clock over the main view |
 | `show_thumb_labels` | boolean | `true` | Show a name label on each thumbnail |
