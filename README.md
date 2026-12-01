@@ -17,14 +17,23 @@ A Home Assistant Lovelace card with a classic NVR layout: a column of live-refre
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (Home Assistant 2026.11 and later, recommended)
+
+1. Go to **Settings > Marketplace**
+2. Select **Add from link** and enter `https://github.com/pugsley21/nvr-surveillance-card`
+3. Install **NVR Surveillance Card**
+4. Hard refresh your browser (Ctrl+Shift+R)
+
+The Marketplace adds the dashboard resource for you, so there's no need to add it manually.
+
+### HACS (Home Assistant 2026.10 and earlier)
 
 1. In HACS, open the menu (top right) and choose **Custom repositories**
 2. Add `https://github.com/pugsley21/nvr-surveillance-card` with type **Dashboard**
 3. Search for **NVR Surveillance Card** in HACS and download it
 4. Hard refresh your browser (Ctrl+Shift+R)
 
-HACS adds the dashboard resource for you, so there's no need to add it manually.
+If you installed the card through HACS and later upgrade to 2026.11, it moves to the Marketplace automatically and keeps getting updates.
 
 ### Manual
 
