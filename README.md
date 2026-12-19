@@ -2,6 +2,8 @@
 
 A Home Assistant Lovelace card with a classic NVR layout: a column of live-refreshing thumbnails on the left and one large live view on the right. Click a thumbnail to switch the main view.
 
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pugsley21&repository=nvr-surveillance-card&category=plugin)
+
 ![NVR Surveillance Card](screenshot.gif)
 
 *Preview uses illustrated sample scenes, not real camera footage.*
@@ -19,6 +21,12 @@ A Home Assistant Lovelace card with a classic NVR layout: a column of live-refre
 
 ### Marketplace (Home Assistant 2026.11 and later, recommended)
 
+Click the button to open the card in your Home Assistant, then install it:
+
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=pugsley21&repository=nvr-surveillance-card&category=plugin)
+
+Or add it by hand:
+
 1. Go to **Settings > Marketplace**
 2. Select **Add from link** and enter `https://github.com/pugsley21/nvr-surveillance-card`
 3. Install **NVR Surveillance Card**
@@ -27,6 +35,8 @@ A Home Assistant Lovelace card with a classic NVR layout: a column of live-refre
 The Marketplace adds the dashboard resource for you, so there's no need to add it manually.
 
 ### HACS (Home Assistant 2026.10 and earlier)
+
+The button above also works with HACS. Or add it by hand:
 
 1. In HACS, open the menu (top right) and choose **Custom repositories**
 2. Add `https://github.com/pugsley21/nvr-surveillance-card` with type **Dashboard**
@@ -71,6 +81,8 @@ cameras:
 ### Full screen camera wall
 
 For an NVR-style screen, put the card on its own dashboard view using the **Panel** layout, which shows a single card at full width, and set the card height to **Fill screen**.
+
+[![Open your Home Assistant instance and show your dashboards.](https://my.home-assistant.io/badges/lovelace_dashboards.svg)](https://my.home-assistant.io/redirect/lovelace_dashboards/)
 
 1. Edit your dashboard, then add a new view (the **+** next to your existing tabs)
 2. Set **View type** to **Panel (single card)**
